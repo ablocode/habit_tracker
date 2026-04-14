@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'login_screen.dart';
+import 'utils/colors.dart';
+import 'utils/sizes.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -12,21 +14,17 @@ class RegisterScreen extends StatefulWidget {
 class _RegisterScreenState extends State<RegisterScreen> {
   final _nameController = TextEditingController();
   final _usernameController = TextEditingController();
-  double _age = 25; // Default age set to 25
-  String _country = 'United States';
+  final _passwordController = TextEditingController();
+
+  String? _selectedAge;
+  String? _country;
   List<String> _countries = [];
-  List<String> selectedHabits = [];
-  List<String> availableHabits = [
-    'Wake Up Early',
-    'Workout',
-    'Drink Water',
-    'Meditate',
-    'Read a Book',
-    'Practice Gratitude',
-    'Sleep 8 Hours',
-    'Eat Healthy',
-    'Journal',
-    'Walk 10,000 Steps'
+  final List<String> _ageOptions = [
+    '18 - 24',
+    '25 - 34',
+    '35 - 44',
+    '45 - 54',
+    '55+',
   ];
 
   @override
@@ -47,185 +45,281 @@ class _RegisterScreenState extends State<RegisterScreen> {
       'Japan',
       'China',
       'Brazil',
-      'South Africa'
+      'South Africa',
     ];
 
     setState(() {
       _countries = subsetCountries;
       _countries.sort();
-      _country = _countries.isNotEmpty ? _countries[0] : 'United States';
     });
   }
 
   void _register() async {
-    // dummy for now
     print("registration logic here");
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _usernameController.dispose();
+    _passwordController.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Colors.blue.shade700,
-        title: const Text(
-          'Register',
-          style: TextStyle(
-            fontSize: 32,
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSizes.horizontalPadding,
+            vertical: 20,
           ),
-        ),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
-          onPressed: () {
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (context) => LoginScreen()),
-            );
-          },
-        ),
-      ),
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Colors.blue.shade700, Colors.blue.shade900],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-          ),
-        ),
-        child: Center(
-          child: SingleChildScrollView(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 24.0, vertical: 8.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildInputField(_nameController, 'Name', Icons.person),
-                const SizedBox(height: 10),
-                _buildInputField(
-                    _usernameController, 'Username', Icons.alternate_email),
-                const SizedBox(height: 10),
-                Text('Age: ${_age.round()}',
-                    style: const TextStyle(color: Colors.white, fontSize: 18)),
-                Slider(
-                  value: _age,
-                  min: 21,
-                  max: 100,
-                  divisions: 79,
-                  activeColor: Colors.blue.shade600,
-                  inactiveColor: Colors.blue.shade300,
-                  onChanged: (double value) {
-                    setState(() {
-                      _age = value;
-                    });
-                  },
+          child: Column(
+            children: [
+              const SizedBox(height: AppSizes.screenTopSpacing),
+              Image.asset('images/logo.png', height: AppSizes.logoHeight),
+              const SizedBox(height: 14),
+              const Text(
+                'Create an account',
+                style: TextStyle(
+                  fontSize: AppSizes.titleSize,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.onBackground,
                 ),
-                const SizedBox(height: 10),
-                _buildCountryDropdown(),
-                const SizedBox(height: 10),
-                const Text('Select Your Habits',
-                    style: TextStyle(color: Colors.white, fontSize: 18)),
-                Wrap(
-                  spacing: 10,
-                  runSpacing: 10,
-                  children: availableHabits.map((habit) {
-                    final isSelected = selectedHabits.contains(habit);
-                    return GestureDetector(
-                      onTap: () => null,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 20, vertical: 10),
-                        decoration: BoxDecoration(
-                          color:
-                              isSelected ? Colors.blue.shade600 : Colors.white,
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: Colors.blue.shade700),
-                        ),
-                        child: Text(
-                          habit,
-                          style: TextStyle(
-                            color: isSelected
-                                ? Colors.white
-                                : Colors.blue.shade700,
-                          ),
-                        ),
-                      ),
-                    );
-                  }).toList(),
-                ),
-                const SizedBox(height: 20),
-                Center(
-                  child: ElevatedButton(
-                    onPressed: _register,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.blue.shade600,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30.0),
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 80, vertical: 15),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 30),
+              _buildTextField(controller: _nameController, hint: 'Name'),
+              const SizedBox(height: 14),
+              _buildTextField(
+                controller: _usernameController,
+                hint: 'Username',
+              ),
+              const SizedBox(height: 14),
+              _buildDropdownField(
+                hint: 'Age',
+                value: _selectedAge,
+                items: _ageOptions,
+                onChanged: (value) {
+                  setState(() {
+                    _selectedAge = value;
+                  });
+                },
+              ),
+              const SizedBox(height: 14),
+              _buildDropdownField(
+                hint: 'Country',
+                value: _country,
+                items: _countries,
+                onChanged: (value) {
+                  setState(() {
+                    _country = value;
+                  });
+                },
+              ),
+              const SizedBox(height: 14),
+              _buildTextField(
+                controller: _passwordController,
+                hint: 'password',
+                obscureText: true,
+              ),
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                height: AppSizes.ctaHeight,
+                child: ElevatedButton(
+                  onPressed: _register,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.highlight,
+                    foregroundColor: AppColors.onHighlight,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
                     ),
-                    child: const Text(
-                      'Register',
-                      style: TextStyle(
-                        fontSize: 18,
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                      ),
+                  ),
+                  child: Text(
+                    'Continue',
+                    style: const TextStyle(
+                      fontSize: AppSizes.buttonTextSize,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(height: 24),
+              Row(
+                children: const [
+                  Expanded(child: Divider(color: Colors.black12)),
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 10),
+                    child: Text('or', style: TextStyle(color: Colors.black45)),
+                  ),
+                  Expanded(child: Divider(color: Colors.black12)),
+                ],
+              ),
+              const SizedBox(height: 18),
+              _buildSocialButton(
+                label: 'Continue with Google',
+                assetPath: 'images/google_icon.png',
+              ),
+              const SizedBox(height: 10),
+              _buildSocialButton(
+                label: 'Continue with Apple',
+                assetPath: 'images/apple_icon.png',
+              ),
+              const SizedBox(height: 18),
+              const Text.rich(
+                TextSpan(
+                  text: 'By clicking continue, you agree to our ',
+                  style: TextStyle(color: Colors.black45, fontSize: 12),
+                  children: [
+                    TextSpan(
+                      text: 'Terms of Service',
+                      style: TextStyle(
+                        color: Colors.black87,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    TextSpan(text: ' and '),
+                    TextSpan(
+                      text: 'Privacy Policy',
+                      style: TextStyle(
+                        color: Colors.black87,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 8),
+              TextButton(
+                onPressed: () {
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const LoginScreen(),
+                    ),
+                  );
+                },
+                child: const Text(
+                  'Back to Login',
+                  style: TextStyle(fontSize: 15),
+                ),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
 
-  Widget _buildInputField(
-      TextEditingController controller, String hint, IconData icon) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(30),
-      ),
+  Widget _buildTextField({
+    required TextEditingController controller,
+    required String hint,
+    bool obscureText = false,
+  }) {
+    return SizedBox(
+      height: AppSizes.fieldHeight,
       child: TextField(
         controller: controller,
+        obscureText: obscureText,
         decoration: InputDecoration(
-          prefixIcon: Icon(icon, color: Colors.blue.shade700),
           hintText: hint,
-          border: InputBorder.none,
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+          hintStyle: const TextStyle(
+            color: Colors.black45,
+            fontSize: AppSizes.fieldTextSize,
+          ),
+          filled: true,
+          fillColor: AppColors.background,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 12,
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: const BorderSide(color: Colors.black12),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+          ),
+        ),
+        style: const TextStyle(fontSize: AppSizes.fieldTextSize),
+      ),
+    );
+  }
+
+  Widget _buildDropdownField({
+    required String hint,
+    required String? value,
+    required List<String> items,
+    required ValueChanged<String?> onChanged,
+  }) {
+    return Container(
+      height: AppSizes.fieldHeight,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: Colors.black12),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String>(
+          value: value,
+          isExpanded: true,
+          hint: Text(
+            hint,
+            style: const TextStyle(
+              color: Colors.black45,
+              fontSize: AppSizes.fieldTextSize,
+            ),
+          ),
+          icon: const Icon(Icons.keyboard_arrow_down, color: Colors.black45),
+          style: const TextStyle(
+            color: Colors.black87,
+            fontSize: AppSizes.fieldTextSize,
+          ),
+          items: items
+              .map(
+                (item) =>
+                    DropdownMenuItem<String>(value: item, child: Text(item)),
+              )
+              .toList(),
+          onChanged: onChanged,
         ),
       ),
     );
   }
 
-  Widget _buildCountryDropdown() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(30),
-      ),
-      child: DropdownButton<String>(
-        value: _country,
-        icon: Icon(Icons.arrow_drop_down, color: Colors.blue.shade700),
-        isExpanded: true,
-        underline: const SizedBox(),
-        items: _countries.map((String value) {
-          return DropdownMenuItem<String>(
-            value: value,
-            child: Text(value),
-          );
-        }).toList(),
-        onChanged: (newValue) {
-          setState(() {
-            _country = newValue!;
-          });
-        },
+  Widget _buildSocialButton({
+    required String label,
+    required String assetPath,
+  }) {
+    return SizedBox(
+      width: double.infinity,
+      height: AppSizes.socialButtonHeight,
+      child: ElevatedButton(
+        onPressed: () {},
+        style: ElevatedButton.styleFrom(
+          backgroundColor: const Color(0xFFE2E2E2),
+          foregroundColor: Colors.black,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Image.asset(assetPath, height: 26),
+            const SizedBox(width: 10),
+            Text(
+              label,
+              style: const TextStyle(fontSize: AppSizes.socialTextSize),
+            ),
+          ],
+        ),
       ),
     );
   }
