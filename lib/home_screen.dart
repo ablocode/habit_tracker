@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:habit_tracker/add_habit_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, required this.username});
@@ -295,7 +296,10 @@ class HomeScreen extends StatelessWidget {
       floatingActionButton: FloatingActionButton(
         shape: CircleBorder(side: BorderSide(color: Colors.black12, width: 1)),
         onPressed: () {
-          // Handle add habit action
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => AddHabitScreen()),
+          );
         },
         child: const Icon(Icons.add),
       ),
